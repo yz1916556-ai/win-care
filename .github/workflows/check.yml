@@ -1,0 +1,51 @@
+name: WinCare checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test with Windows PowerShell 5.1
+        shell: powershell
+        run: ./tests/Test-WinCare.ps1
+
+      - name: Test with PowerShell 7
+        shell: pwsh
+        run: ./tests/Test-WinCare.ps1
+
+      - name: Verify the distribution files
+        shell: pwsh
+        run: |
+          $files = 'Start.cmd', 'WinCare.ps1', 'src/Inspect.ps1', 'src/Cleanup.ps1', 'src/Toolbox.ps1', 'README.md'
+          foreach ($file in $files) {
+            $item = Get-Item -LiteralPath $file -ErrorAction Stop
+            if ($item.PSIsContainer -or $item.LinkType -or !$item.Length) {
+              throw "Invalid package file: $file"
+            }
+          }
+
+      - name: Package the Windows scripts and instructions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: win-care-windows
+          if-no-files-found: error
+          path: |
+            Start.cmd
+            WinCare.ps1
+            src/Inspect.ps1
+            src/Cleanup.ps1
+            src/Toolbox.ps1
+            README.md
