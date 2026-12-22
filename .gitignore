@@ -1,0 +1,19 @@
+# Local runs and diagnostics
+/reports/
+/artifacts/
+/dist/
+*.log
+*.dmp
+*.etl
+*.csv
+*.json
+*.zip
+*.exe
+*.dll
+*.7z
+*.tmp
+.env*
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
